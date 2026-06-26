@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Global - Soins Pédiatriques & Santé Publique</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #e9eef5;
+    color: #1f2d3d;
+}
+
+.center {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.box {
+    background: #fff;
+    padding: 25px;
+    width: 100%;
+    max-width: 600px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.1);
+    text-align: center;
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #2d7ff9;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-pdf {
+    background: #e67e22;
+    margin-bottom: 10px;
+}
+
+#quiz {
+    display: none;
+    padding: 20px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.progress {
+    height: 8px;
+    background: #dfe6ee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    background: #2d7ff9;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #d0d7e2;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-weight: bold;
+    color: #000;
+}
+
+.correct {
+    background: #2ecc71 !important;
+    color: #fff !important;
+}
+
+.wrong {
+    background: #e74c3c !important;
+    color: #fff !important;
+}
+
+#pdf-template {
+    display: none;
+    padding: 40px;
+    font-family: 'Times New Roman', serif;
+    color: #000;
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="center">
+    <div class="box">
+        <h2>Examen Global de Synthèse</h2>
+        <p><i>Mensurations, SEN, Incubateur & Épidémiologie</i></p>
+        <input id="name" placeholder="Nom complet de l'étudiant">
+        <button onclick="start()">Commencer l'examen</button>
+    </div>
+</div>
+
+<div id="quiz">
+    <div class="top">
+        <div id="student"></div>
+        <div id="timer"></div>
+        <div id="score">0</div>
+    </div>
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+    <h3 id="question"></h3>
+    <div id="options"></div>
+</div>
+
+<div id="pdf-template">
+    <div style="text-align: center; border: 4px double #000; padding: 30px;">
+        <h2>ATTESTATION DE REMISE DE NOTE</h2>
+        <p><i>Examen Officiel en Ligne - Sciences Infirmières & Santé Publique</i></p>
+        <hr style="width: 80%; border: 1px solid #000;">
+        <br><br>
+        <p style="text-align: left; font-size: 18px; line-height: 2;">
+            Je soussigné, le système automatisé d'évaluation, certifie que l'étudiant(e) :<br>
+            <strong>Nom / Prénom :</strong> <span id="pdf-user"></span><br>
+            <strong>Date de composition :</strong> <span id="pdf-date"></span><br>
+            <strong>Identifiant unique de session :</strong> <span id="pdf-id"></span>
+        </p>
+        <br>
+        <div style="background: #f2f2f2; padding: 20px; border: 1px solid #000; display: inline-block; min-width: 250px;">
+            <p style="font-size: 20px; margin: 0;"><strong>SCORE FINAL :</strong> <span id="pdf-score"></span> / 60</p>
+            <p style="font-size: 22px; margin: 10px 0 0 0; color: #111;"><strong>POURCENTAGE :</strong> <span id="pdf-percent"></span>%</p>
+        </div>
+        <br><br>
+        <p style="font-size: 20px;"><strong>Mention :</strong> <span id="pdf-mention"></span></p>
+        <br><br><br>
+        <p style="text-align: right; font-size: 14px;"><i>Document authentifié électroniquement - Ne pas modifier.</i></p>
+    </div>
+</div>
+
+<script>
+let qTime = 30;
+let answers = [];
+let questions = [
+    // --- MODULE 1 : LES MENSURATIONS CHEZ L'ENFANT ---
+    {q:`Question 1 : Quels sont les 4 indicateurs de croissance majeurs chez l'enfant ?`,o:[`A) Poids, Taille, Périmètre Crânien (PC), Périmètre Brachial (PB).`,`B) Poids, Taille, Température, Fréquence cardiaque.`,`C) Périmètre Thoracique, Périmètre Brachial, Poids, Surface Corporelle.`],a:"A"},
+    {q:`Question 2 : Selon les données clés du PNSI 2016 citées dans le cours, quel est le taux de mortalité infantile ?`,o:[`A) 30%`,`B) 18%`,`C) 12%`],a:"B"},
+    {q:`Question 3 : Quelle est la valeur sémiologique de la mesure du poids ?`,o:[`A) Indicateur très sensible aux variations chroniques uniquement.`,`B) Indicateur très sensible aux variations aiguës de santé (maladies, nutrition).`,`C) Indicateur stable qui ne varie pas avec l'alimentation.`],a:"B"},
+    {q:`Question 4 : Quel matériel de pesée est requis pour un enfant âgé de moins ou égal à 2 ans ?`,o:[`A) Un pèse-personne classique.`,`B) Une balance à bascule pour adulte.`,`C) Un pèse-bébé.`],a:"C"},
+    {q:`Question 5 : Lequel des diagnostics infirmiers suivants est lié au rythme des mensurations et à l'alimentation ?`,o:[`A) Risque d'altération de la croissance lié à un apport nutritionnel inadéquat.`,`B) Déficit de connaissances de la mère lié au rythme des mensurations et à l'alimentation.`,`C) Gestion inefficace de la santé de la famille.`],a:"B"},
+    {q:`Question 6 : Lors de la technique de pesée, quel est le rôle propre de l'infirmier ?`,o:[`A) Peser l'enfant entièrement nu, au centre du plateau sur une balance tarée avec linge.`,`B) Peser l'enfant habillé avec ses chaussures pour gagner du temps.`,`C) Laisser la mère effectuer la pesée seule sans surveillance.`],a:"A"},
+    {q:`Question 7 : Quel est le rôle prescrit de l'infirmier en cas de cassure de la courbe pondérale ?`,o:[`A) Modifier le régime alimentaire de son propre chef sans avis médical.`,`B) Référer au médecin.`,`C) Planifier une nouvelle pesée 6 mois plus tard.`],a:"B"},
+    {q:`Question 8 : Quelle est la définition officielle de la taille chez l'enfant ?`,o:[`A) Hauteur mesurée du front jusqu'aux talons.`,`B) Hauteur de l'enfant mesurée du sommet du crâne jusqu'au talon.`,`C) Longueur séparant l'épaule de l'extrémité du pied.`],a:"B"},
+    {q:`Question 9 : Quel est l'intérêt clinique majeur de la mesure du périmètre crânien (PC) ?`,o:[`A) Apprécier la croissance en hauteur du squelette.`,`B) Évaluer l'état de malnutrition aiguë sévère.`,`C) Apprécier le volume du cerveau de la naissance jusqu'à 2 à 3 ans.`],a:"C"},
+    {q:`Question 10 : La mesure du Périmètre Brachial (PB) cible strictement quelle tranche d'âge ?`,o:[`A) Le nouveau-né de 0 à 28 jours.`,`B) Le nourrisson âgé strictement entre 6 mois et 59 mois.`,`C) L'enfant de 2 à 15 ans.`],a:"B"},
+    {q:`Question 11 : Quelle est la valeur normale du Périmètre Brachial (PB) chez le nourrisson ciblé ?`,o:[`A) Comprise strictement entre 9,5 cm et 12 cm.`,`B) Comprise strictement entre 12,5 cm et 16 cm.`,`C) Supérieure à 20 cm dans tous les cas.`],a:"B"},
+    {q:`Question 12 : Quel matériel spécifique utilise-t-on pour mesurer le Périmètre Brachial (PB) ?`,o:[`A) Une toise horizontale.`,`B) Un mètre ruban en acier.`,`C) Une bandelette de Shakir (ou bandelette MUAC).`],a:"C"},
+    {q:`Question 13 : Pourquoi faut-il retirer les barrettes et chouchous de la tête d'un enfant avant les mesures ?`,o:[`A) Pour respecter les règles d'hygiène de la salle de soin.`,`B) Pour ne pas fausser la taille et le Périmètre Crânien (PC).`,`C) Pour éviter d'abîmer le matériel de mesure.`],a:"B"},
+    {q:`Question 14 : Combien d'opérateurs sont obligatoirement requis pour mesurer la taille d'un enfant de moins de 24 mois couché ?`,o:[`A) Un seul opérateur suffit.`,`B) Deux personnes (opérateurs).`,`C) Trois personnes pour maintenir les bras.`],a:"B"},
+    {q:`Question 15 : Quelle règle de correction de l'OMS s'applique si un enfant de plus de 24 mois est mesuré couché ?`,o:[`A) Ajouter 0,5 cm au résultat.`,`B) Soustraire 0,7 cm du résultat.`,`C) Ne rien changer au résultat.`],a:"B"},
+    {q:`Question 16 : Quels sont les points de contact obligatoires lors de la mesure de la taille en position debout ?`,o:[`A) Talons, fesses, omoplates et arrière de la tête collés à la paroi.`,`B) Uniquement les talons et le dos.`,`C) Les fesses et les épaules uniquement, la tête penchée en avant.`],a:"A"},
+    {q:`Question 17 : Quel plan anatomique sert de référence pour l'orientation du regard lors de la mesure de la taille debout ?`,o:[`A) Le plan sagittal médian.`,`B) Le plan horizontal de Francfort.`,`C) Le plan de Camper.`],a:"B"},
+    {q:`Question 18 : Quels sont les repères anatomiques précis pour la mesure du Périmètre Crânien (PC) ?`,o:[`A) Au milieu du front et sous les oreilles.`,`B) Juste au-dessus des sourcils en avant et sur la bosse occipitale en arrière.`,`C) Autour du cou et de la base du crâne.`],a:"B"},
+    {q:`Question 19 : Quel examen physique obligatoire est mentionné lors des visites systématiques de l'enfant ?`,o:[`A) Le dépistage des œdèmes bilatéraux des membres inférieurs.`,`B) La mesure de l'acuité visuelle systématique.`,`C) L'évaluation de l'audition par audiogramme.`],a:"A"},
+    {q:`Question 20 : Quelle est la perte de poids physiologique normale d'un nouveau-né durant les 4 premiers jours ?`,o:[`A) 5% de son poids de naissance.`,`B) 10% de son poids de naissance.`,`C) 15% de son poids de naissance.`],a:"B"},
+    {q:`Question 21 : À quel âge le poids de naissance d'un enfant est-il physiologiquement triplé ?`,o:[`A) À l'âge de 6 mois.`,`B) À l'âge de 12 mois (1 an).`,`C) À l'âge de 24 mois (2 ans).`],a:"B"},
+    {q:`Question 22 : Quelle est la formule théorique du calcul du Périmètre Crânien (PC) en fonction de la taille ?`,o:[`A) PC = (Taille actuelle en cm / 2) + 10`,`B) PC = (Taille actuelle en cm + 10) / 2`,`C) PC = Taille actuelle en cm - 30`],a:"A"},
+    {q:`Question 23 : Quelle est la valeur moyenne de la surface corporelle (SC) d'un enfant à l'âge de 3 ans ?`,o:[`A) 0,2 m²`,`B) 0,40 m²`,`C) 0,6 m² (SC Naissance x 3)`],a:"C"},
+    {q:`Question 24 : À quel âge la taille de naissance d'un enfant est-elle multipliée par 2 ?`,o:[`A) À 2 ans.`,`B) À 4 ans.`,`C) À 5 ans.`],a:"B"},
+    {q:`Question 25 : Quelle est la durée d'utilisation officielle du Carnet de Santé Mère-Enfant ?`,o:[`A) De la naissance jusqu'à l'âge de 5 ans.`,`B) De la naissance jusqu'à la classe de troisième (3ème).`,`C) Uniquement durant la première année de vie de l'enfant.`],a:"B"},
+    {q:`Question 26 : Dans quel ordre officiel se présentent les 4 parties du Carnet de Santé Mère-Enfant ?`,o:[`A) I: CPN, II: Accouchement, III: Suivi, IV: Identité.`,`B) I: Identité/parents, II: CPN, III: Accouchement, IV: Suivi de l'enfant.`,`C) I: Suivi de l'enfant, II: CPN, III: Identité, IV: Accouchement.`],a:"B"},
+
+    // --- MODULE 2 : SOINS ESSENTIELS AUX NOUVEAU-NÉS (SEN) ---
+    {q:`Question 27 : Quelle est la limite temporelle des soins essentiels abordés dans ce cours spécifique ?`,o:[`A) Les 24 premières heures de vie.`,`B) Les 90 premières minutes de vie.`,`C) Les 30 premières minutes de vie.`],a:"B"},
+    {q:`Question 28 : Quels sont les partenaires de référence associés à la stratégie SEN (2009) cités dans le cours ?`,o:[`A) OMS / UNICEF.`,`B) SAVE THE CHILDREN / USAID / BASICS.`,`C) CDC / Croix-Rouge.`],a:"B"},
+    {q:`Question 29 : Quel est l'intérêt principal de l'utilisation d'un bonnet dès la naissance ?`,o:[`A) Assurer la traçabilité du nouveau-né.`,`B) Protection thermique du pôle céphalique (lutte contre l'hypothermie).`,`C) Éviter l'exposition aux infections manuportées.`],a:"B"},
+    {q:`Question 30 : Quelle molécule utilise-t-on systématiquement pour la prévention de la maladie hémorragique du nouveau-né ?`,o:[`A) Collyre antiseptique.`,`B) Vitamine K1.`,`C) Chlorhexidine gel.`],a:"B"},
+    {q:`Question 31 : Quel produit est recommandé pour les soins et l'antiseptie du cordon ombilical selon le texte ?`,o:[`A) Bétadine iodée uniquement.`,`B) Alcool à 60°C ou Chlorhexidine gel.`,`C) Eau distillée stérile.`],a:"B"},
+    {q:`Question 32 : Entre 0 et 1 minute de vie, quelle action de thermorégulation immédiate doit être posée ?`,o:[`A) Peser immédiatement l'enfant sur le pèse-bébé.`,`B) Sécher avec un premier linge propre/sec/chaud et coiffer d'un bonnet.`,`C) Donner un bain chaud au nouveau-né.`],a:"B"},
+    {q:`Question 33 : Dans quel intervalle de temps après la naissance le cordon ombilical doit-il être ligaturé et sectionné ?`,o:[`A) Entre 1 et 3 minutes de vie.`,`B) Immédiatement à 10 secondes de vie.`,`C) Après 10 minutes de vie.`],a:"A"},
+    {q:`Question 34 : À quel rythme la température du nouveau-né doit-elle être surveillée durant la première heure ?`,o:[`A) Une fois par heure.`,`B) Toutes les 15 minutes (soit 4 fois par heure).`,`C) Toutes les 5 minutes.`],a:"B"},
+    {q:`Question 35 : Quelle est la recommandation pour l'allaitement dans la première heure qui suit l'accouchement ?`,o:[`A) Attendre la montée laiteuse à J3.`,`B) Éduquer la mère et l'aider pour une mise au sein précoce.`,`C) Donner un biberon de sérum glucosé en attendant.`],a:"B"},
+    {q:`Question 36 : Quelle est la dose de Vitamine K1 en IM à administrer si le nouveau-né pèse strictement moins de 1500g ?`,o:[`A) 1 mg en IM.`,`B) 0,5 mg en IM ou 3 gouttes/kg par voie orale (per os).`,`C) 2 mg par voie orale uniquement.`],a:"B"},
+
+    // --- MODULE 3 : INCUBATEUR NÉONATAL ---
+    {q:`Question 37 : Quelle est la définition officielle d'un incubateur néonatal ?`,o:[`A) Un lit d'examen chauffant non protégé des courants d'air.`,`B) Dispositif médical destiné à maintenir le nouveau-né ou le prématuré dans une atmosphère appropriée (T°, humidité, oxygène).`,`C) Une balance de haute précision intégrée pour réanimation.`],a:"B"},
+    {q:`Question 38 : Comment appelle-t-on communément les incubateurs ouverts ?`,o:[`A) Les couveuses de transport.`,`B) Les tables radiantes ou chauffantes.`,`C) Les habitacles servo-contrôlés.`],a:"B"},
+    {q:`Question 39 : Quelles sont les trois indications majeures de l'incubateur à retenir par cœur ?`,o:[`A) Petit poids de naissance, Hypothermie, Transport médicalisé.`,`B) Fièvre isolée, Malnutrition aiguë, Hyperbilirubinémie.`,`C) Détresse respiratoire transitoire, Convulsions, Score d'Apgar à 10.`],a:"A"},
+    {q:`Question 40 : Au niveau de l'habitacle en plexiglas, à quoi sont réservés les hublots situés aux pieds ?`,o:[`A) Au passage du matériel propre uniquement.`,`B) Au passage des mains et du matériel sale.`,`C) Au passage exclusif des tubulures et sondes.`],a:"B"},
+    {q:`Question 41 : Quelles sont les quatre fonctions principales de l'incubateur néonatal ?`,o:[`A) Pesée automatique, Lavage, Chauffage, Éclairage.`,`B) Thermorégulation, Respiration (air filtré/humide), Infectiologie (isolement), Surveillance clinique.`,`C) Gavage automatique, Photothérapie permanente, Ventilation mécanique, Isolation phonique totale.`],a:"B"},
+    {q:`Question 42 : Quelle est la spécificité technique d'un incubateur fermé de soins intensifs à double paroi ?`,o:[`A) Il ne possède aucun écran de réglage.`,`B) Il comporte un programmateur d'humidification, une balance intégrée et une régulation servo-contrôlée.`,`C) Il est utilisé exclusivement pour le transport en ambulance.`],a:"B"},
+    {q:`Question 43 : Quelle règle vestimentaire stricte s'applique concernant la surblouse du personnel en néonatologie ?`,o:[`A) Une surblouse unique pour tout le service, changée une fois par semaine.`,`B) Spécifique à chaque enfant, changée toutes les 24 heures (ou plus si souillée).`,`C) Le port de la surblouse est facultatif si les mains sont lavées.`],a:"B"},
+    {q:`Question 44 : Quelle technique corporelle obligatoire doit être utilisée pour ouvrir et fermer les hublots de l'incubateur ?`,o:[`A) Utiliser les mains nues après friction.`,`B) Manœuvre obligatoire avec les coudes.`,`C) Utiliser une compresse stérile pour manipuler les poignées.`],a:"B"},
+    {q:`Question 45 : Quelle est la règle réglementaire de respect des circuits pour l'entrée du matériel propre dans l'incubateur ?`,o:[`A) Par les hublots situés côté pieds.`,`B) Par les hublots situés côté tête (tableau de bord).`,`C) Par l'ouverture supérieure de la double paroi.`],a:"B"},
+    {q:`Question 46 : À quelle fréquence l'habitacle de l'incubateur doit-il être nettoyé et désinfecté en surface ?`,o:[`A) Une fois par semaine lors du démontage.`,`B) Tous les jours (intérieur et extérieur).`,`C) Uniquement lorsque l'enfant sort définitivement.`],a:"B"},
+    {q:`Question 47 : Quel produit est préconisé pour l'entretien quotidien de décontamination de l'habitacle ?`,o:[`A) Surfanios en dilution à 0,25%.`,`B) Chlorhexidine à 0,05%.`,`C) Alcool iodé à 90°.`],a:"A"},
+    {q:`Question 48 : Au bout de combien de jours de séjour prolongé doit-on effectuer une rotation complète de l'incubateur ?`,o:[`A) Tous les 5 jours.`,`B) Tous les 10 jours.`,`C) Tous les 30 jours.`],a:"B"},
+    {q:`Question 49 : Quel produit et quelle dilution sont requis pour le grand protocole de décontamination après démontage complet ?`,o:[`A) Chlorhexidine à 0,05%.`,`B) Surfanios en dilution à 0,25%.`,`C) Eau de Javel pure.`],a:"B"},
+    {q:`Question 50 : Quelle est l'orientation obligatoire de l'enfant installé à l'intérieur de l'incubateur ?`,o:[`A) Les pieds orientés vers le tableau de bord.`,`B) La tête de l'enfant est toujours située vers le tableau de bord.`,`C) L'orientation dépend uniquement du choix de la mère.`],a:"B"},
+    {q:`Question 51 : Qu'est-ce que la « planification nursing » ou regroupement des soins dans le contexte de l'incubateur ?`,o:[`A) Réaliser les soins un par un toutes les demi-heures pour surveiller l'enfant.`,`B) Regrouper les interventions (toilette, gavage, T°, pesée) pour éviter leur fractionnement abusif et respecter le repos.`,`C) Laisser l'enfant sans soins pendant 24 heures d'affilée.`],a:"B"},
+
+    // --- MODULE 4 : ÉPIDÉMIOLOGIE & SANTÉ PUBLIQUE ---
+    {q:`Question 52 : Quelle est la définition de l'épidémiologie donnée en une phrase dans le cours ?`,o:[`A) La science qui étudie l'anatomie et la physiologie des organes humains.`,`B) La science fondamentale de la santé publique qui étudie la distribution et les déterminants des états de santé pour les améliorer.`,`C) L'étude clinique centrée sur la guérison individuelle des patients hospitalisés.`],a:"B"},
+    {q:`Question 53 : L'axe analytique de l'épidémiologie répond principalement à quelle question ?`,o:[`A) « Combien ? » (le nombre de cas).`,`B) « Pourquoi ? » (les causes et les facteurs de risque des maladies).`,`C) « Où ? » (la distribution spatiale).`],a:"B"},
+    {q:`Question 54 : Quelle est la différence majeure d'objectif entre l'approche clinique et l'approche épidémiologique ?`,o:[`A) La clinique vise le contrôle de groupe ; l'épidémiologie vise la guérison individuelle.`,`B) La clinique soigne un individu (visant sa guérison) ; l'épidémiologie étudie un groupe (visant le contrôle/l'éradication).`,`C) Il n'existe aucune différence, les deux soignent de la même manière.`],a:"B"},
+    {q:`Question 55 : Comment définit-on une endémie selon les critères de temps et d'espace ?`,o:[`A) Temps Limité / Espace Limité.`,`B) Temps Illimité / Espace Limité (maladie permanente dans une zone précise).`,`C) Temps Limité / Espace Illimité.`],a:"B"},
+    {q:`Question 56 : Quel exemple de maladie est associé à la cinétique de « Pandémie » (Temps Limité / Espace Illimité) dans le cours ?`,o:[`A) La rougeole.`,`B) La lèpre.`,`C) Le VIH/SIDA.`],a:"C"},
+    {q:`Question 57 : Quel type de surveillance repose sur la recherche proactive et volontaire des cas sur le terrain (enquêtes, dépistages) ?`,o:[`A) Surveillance passive.`,`B) Surveillance active.`,`C) Surveillance sentinelle.`],a:"B"},
+    {q:`Question 58 : Quel est le biais majeur inhérent au système de surveillance passive ?`,o:[`A) Elle a tendance à surestimer massivement les cas.`,`B) Elle tend à sous-estimer la fréquence réelle des maladies.`,`C) Elle bloque la transmission des données juridiques.`],a:"B"},
+    {q:`Question 59 : Combien de Maladies à Déclaration Obligatoire (MDO) sont répertoriées « à savoir par cœur » en Côte d'Ivoire dans ce cours ?`,o:[`A) 5 MDO.`,`B) 12 MDO.`,`C) 15 MDO.`],a:"B"},
+    {q:`Question 60 : Pourquoi le paludisme et le VIH font-ils l'objet d'une mise en garde (piège à éviter) dans le cours de Côte d'Ivoire ?`,o:[`A) Parce qu'ils sont totalement ignorés par les systèmes de surveillance.`,`B) Parce qu'ils sont ultra-surveillés mais appartiennent à la catégorie "Autres maladies surveillées" et NON aux MDO.`,`C) Parce qu'ils appartiennent strictement à la liste des 12 MDO légales.`],a:"B"}
+];
+
+// Mélange des questions pour sécuriser l'examen
+questions = questions.sort(() => Math.random() - 0.5);
+
+let i = 0;
+let score = 0;
+let user = "";
+let lock = false;
+let interval;
+let current = 0;
+let finalNote = 0;
+let finalAppellation = "";
+
+function start() {
+    user = document.getElementById("name").value.trim();
+    if (!user) {
+        alert("Nom requis");
+        return;
+    }
+
+    let state = localStorage.getItem("status_" + user);
+    if (state === "termine" || state === "en_cours") {
+        alert("Action non autorisée : Tentative de double composition ou fraude détectée.");
+        forceFailure();
+        return;
+    }
+
+    localStorage.setItem("status_" + user, "en_cours");
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+    document.getElementById("student").innerText = user;
+    load();
+}
+
+function forceFailure() {
+    localStorage.setItem("status_" + user, "termine");
+    score = 0;
+    finish();
+}
+
+function timer() {
+    clearInterval(interval);
+    current = qTime;
+    document.getElementById("timer").innerText = `⏱ ${current}s`;
+    interval = setInterval(() => {
+        current--;
+        document.getElementById("timer").innerText = `⏱ ${current}s`;
+        if (current <= 0) {
+            clearInterval(interval);
+            autoNext();
+        }
+    }, 1000);
+}
+
+function load() {
+    lock = false;
+    let q = questions[i];
+    document.getElementById("question").innerText = q.q;
+    let box = document.getElementById("options");
+    box.innerHTML = "";
+
+    q.o.forEach(opt => {
+        let b = document.createElement("button");
+        b.className = "option";
+        b.innerText = opt;
+        b.onclick = () => answer(opt.charAt(0));
+        box.appendChild(b);
+    });
+
+    document.getElementById("bar").style.width = ((i / questions.length) * 100) + "%";
+    timer();
+}
+
+function answer(val) {
+    if (lock) return;
+    lock = true;
+
+    let correct = questions[i].a;
+    
+    answers.push({
+        indexQ: i,
+        question: questions[i].q,
+        correct: correct,
+        selected: val
+    });
+
+    let buttons = document.querySelectorAll(".option");
+    buttons.forEach(btn => {
+        btn.disabled = true;
+        let letter = btn.innerText.charAt(0);
+        if (letter === correct) {
+            btn.classList.add("correct");
+        }
+        if (letter === val && val !== correct) {
+            btn.classList.add("wrong");
+        }
+    });
+
+    if (val === correct) {
+        score++;
+    }
+    document.getElementById("score").innerText = score;
+
+    clearInterval(interval);
+    setTimeout(() => {
+        i++;
+        if (i >= questions.length) {
+            finish();
+        } else {
+            load();
+        }
+    }, 1000);
+}
+
+function autoNext() {
+    lock = true;
+    let correctLetter = questions[i].a;
+
+    answers.push({
+        indexQ: i,
+        question: questions[i].q,
+        correct: correctLetter,
+        selected: "Aucune"
+    });
+
+    let buttons = document.querySelectorAll(".option");
+    buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.innerText.charAt(0) === correctLetter) {
+            btn.classList.add("correct");
+        }
+    });
+
+    setTimeout(() => {
+        i++;
+        if (i >= questions.length) {
+            finish();
+        } else {
+            load();
+        }
+    }, 1200);
+}
+
+function finish() {
+    clearInterval(interval);
+    localStorage.setItem("status_" + user, "termine");
+
+    finalNote = (score / questions.length) * 100;
+    finalAppellation =
+        finalNote < 30 ? "Très insuffisant" :
+        finalNote < 50 ? "Insuffisant" :
+        finalNote < 65 ? "Passable" :
+        finalNote < 75 ? "Assez bien" :
+        finalNote < 85 ? "Bien" :
+        finalNote < 95 ? "Très bien" : "Excellent";
+
+    document.body.innerHTML = `
+    <div class="center">
+        <div class="box">
+            <h2>Résultat final</h2>
+            <p><b>Étudiant :</b> ${user}</p>
+            <p><b>Score :</b> ${score}/${questions.length}</p>
+            <p><b>Pourcentage :</b> ${finalNote.toFixed(1)}%</p>
+            <h3>Avis : ${finalAppellation}</h3>
+            <button onclick="downloadPDF()" class="btn-pdf">Télécharger l'attestation officielle (PDF)</button>
+            <button onclick="showCorrection()">Voir la correction détaillée</button>
+        </div>
+    </div>`;
+}
+
+function downloadPDF() {
+    document.getElementById("pdf-user").innerText = user;
+    document.getElementById("pdf-date").innerText = new Date().toLocaleString('fr-FR');
+    document.getElementById("pdf-id").innerText = "GLOBAL-" + Math.floor(100000 + Math.random() * 900000);
+    document.getElementById("pdf-score").innerText = score;
+    document.getElementById("pdf-percent").innerText = finalNote.toFixed(1);
+    document.getElementById("pdf-mention").innerText = finalAppellation;
+
+    const element = document.getElementById("pdf-template");
+    element.style.display = "block";
+
+    const options = {
+        margin: 15,
+        filename: 'Attestation_Examen_' + user.replace(/\s+/g, '_') + '.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(options).from(element).save().then(() => {
+        element.style.display = "none";
+    });
+}
+
+function showCorrection() {
+    let html = `
+    <div style="padding:20px; max-width:700px; margin:0 auto; font-family:Arial, sans-serif;">
+        <h2>Correction détaillée - Examen de Synthèse</h2>
+    `;
+
+    answers.forEach((a, index) => {
+        let isCorrect = (a.selected === a.correct);
+        let color = isCorrect ? "#d4edda" : "#f8d7da";
+        let border = isCorrect ? "1px solid #c3e6cb" : "1px solid #f5c6cb";
+
+        let originalOptions = questions[a.indexQ].o;
+        let fullCorrectText = originalOptions.find(opt => opt.startsWith(a.correct + ")"));
+
+        let fullSelectedText = "Aucune réponse (Temps écoulé)";
+        if (a.selected !== "Aucune") {
+            fullSelectedText = originalOptions.find(opt => opt.startsWith(a.selected + ")"));
+        }
+
+        html += `
+        <div style="background:${color}; border:${border}; padding:15px; margin-bottom:15px; border-radius:10px; color:#1f2d3d;">
+            <b>Question ${index + 1}</b><br><br>
+            <b>Énoncé :</b><br>
+            ${a.question}<br><br>
+            <b style="color: #1e7e34;">Bonne réponse attendue :</b><br> ${fullCorrectText}<br><br>
+            <b style="color: ${isCorrect ? '#1e7e34' : '#bd2130'};">Votre réponse :</b><br> ${fullSelectedText}
+        </div>`;
+    });
+
+    html += `<br><button onclick="window.location.reload()" style="max-width:200px;">Retour à l'accueil</button></div>`;
+    document.body.innerHTML = html;
+}
+</script>
+</body>
+</html>
